@@ -4,6 +4,11 @@
 
 Java 21, Maven, JUnit 5. Сторонних библиотек нет.
 
+## До семинара
+
+1. Проверьте версию: `java -version` должна показать 21 или новее.
+2. Один раз запустите тесты дома. Первый запуск скачивает Maven и JUnit из сети, это несколько минут.
+
 ## Тесты
 
 ```
@@ -41,8 +46,22 @@ mvnw.cmd test        (Windows)
 В папке `src/test/java/parter/testing` лежит всё нужное:
 
 - `TestApp` собирает приложение с подставными банком, почтой и часами. В афише одно событие в клубе на 5 рядов по 8 мест, покупателей двое.
-- `TestClock` — часы, которые двигает сам тест.
-- `FakeBank` — банк, который отвечает сразу и помнит, что у него просили.
+- `TestClock` — часы, которые двигает сам тест: `test.clock.advance(Duration.ofMinutes(5))`.
+- `FakeBank` — банк, который отвечает сразу и помнит, что у него просили: `test.bank.refunds`, `test.bank.addToStatement(...)`, `test.bank.pageSize`.
+
+Что ещё умеет `TestApp`:
+
+| Нужно | Как |
+|---|---|
+| другой зал или другой город | `TestApp.venue(7, "Клуб", "Казань", "Europe/Moscow", 25, 30)` и `test.addEvent(512, "Концерт", venue, start, price)` |
+| заказ без оплаты | `test.order(TestApp.ANNA, "2-3")`, потом `test.pay(orderId)` |
+| покупка на своё событие | `test.buy(TestApp.ANNA, 512, "1-14")` |
+| задача по расписанию | запускается вручную: `test.app.holdExpiryJob().run()`, `test.app.reminderJob().run()` |
+| копия базы | догоняет основную после каждой покупки; `test.replicaFollows = false` это выключает |
+| файл с билетами | `test.ticketFile`, строка на билет |
+| письма | `test.mailer.sent()` |
+
+Свой тест кладите в `src/test/java/parter/` в пакет той части, которую проверяете. Один тест из консоли: `mvnw.cmd test -Dtest=ИмяТеста`.
 
 ```java
 @Test
